@@ -675,6 +675,9 @@ public class CopyArtifact extends Builder implements SimpleBuildStep {
             return isOptional();  // Fail build unless copy is optional
         }
         Map<String, String> fingerprints = null; // entry → MD5
+        // Say what is about to happen, so a slow copy doesn't look like a hung build.
+        console.println(Messages.CopyArtifact_Copying(HyperlinkNote.encodeTo('/'+ src.getParent().getUrl(), src.getParent().getFullDisplayName()),
+                HyperlinkNote.encodeTo('/'+src.getUrl(), Integer.toString(src.getNumber())), targetDir.getRemote()));
         try {
             fingerprints = copy(targetDir, srcDir, expandedFilter, expandedExcludes, isFingerprintArtifacts(), listener, isFlatten());
             int cnt = fingerprints.size();

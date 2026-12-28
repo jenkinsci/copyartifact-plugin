@@ -58,6 +58,7 @@ import hudson.model.Run;
 import hudson.model.StringParameterDefinition;
 import hudson.model.StringParameterValue;
 import hudson.model.User;
+import hudson.console.ConsoleNote;
 import hudson.plugins.copyartifact.testutils.CopyArtifactUtil;
 import hudson.plugins.copyartifact.testutils.FileWriteBuilder;
 import hudson.plugins.copyartifact.testutils.JenkinsRuleUtil;
@@ -321,6 +322,20 @@ class CopyArtifactTest {
         Fingerprint f = rule.jenkins.getFingerprintMap().get(d);
         assertSame(f.getOriginal().getRun(),s);
         assertTrue(f.getRangeSet(p).includes(b.getNumber()));
+    }
+
+    @Test
+    void testLogsBeforeCopying() throws Exception {
+        FreeStyleProject other = createArtifactProject(),
+                         p = createProject(other.getName(), null, "", "", false, false, false, true);
+        FreeStyleBuild s = rule.buildAndAssertSuccess(other);
+        FreeStyleBuild b = rule.buildAndAssertSuccess(p);
+        String log = ConsoleNote.removeNotes(JenkinsRule.getLog(b));
+        int copying = log.indexOf("Copying artifacts from \"" + other.getFullDisplayName() + "\" build number "
+                + s.getNumber() + " to " + b.getWorkspace().getRemote());
+        int copied = log.indexOf("Copied ");
+        assertTrue(copying >= 0, log);
+        assertTrue(copying < copied, log);
     }
 
     @Test
